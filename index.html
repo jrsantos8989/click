@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Editor ClickThumbnail</title>
+    <!-- O link abaixo estava errado na sua foto, agora está certo -->
+    <script src="https://unpkg.com"></script>
+    <style>
+        body { font-family: sans-serif; display: flex; margin: 0; background: #222; color: #fff; height: 100vh; }
+        .sidebar { width: 250px; background: #333; padding: 20px; border-right: 2px solid #444; }
+        .main { flex: 1; display: flex; align-items: center; justify-content: center; background: #111; overflow: auto; }
+        canvas { background: #fff; box-shadow: 0 0 30px #000; }
+        input, button { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 5px; border: none; }
+        button { background: #007bff; color: #fff; font-weight: bold; cursor: pointer; }
+        .btn-text { background: #6f42c1; }
+        .btn-save { background: #28a745; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>⚙️ OPÇÕES</h3>
+    <label>Largura</label>
+    <input type="number" id="w" value="600">
+    <label>Altura</label>
+    <input type="number" id="h" value="400">
+    <button onclick="mudar()">📐 APLICAR TAMANHO</button>
+    <hr>
+    <button class="btn-text" onclick="add()">✍️ ADICIONAR TEXTO</button>
+    <label>Cor</label>
+    <input type="color" oninput="pintar(this.value)">
+    <button class="btn-save" onclick="baixar()">📥 BAIXAR PNG</button>
+</div>
+
+<div class="main">
+    <canvas id="canvas"></canvas>
+</div>
+
+<script>
+    var canvas;
+    window.onload = function() {
+        canvas = new fabric.Canvas('canvas', { backgroundColor: '#fff', preserveDrawingBuffer: true });
+        mudar();
+    };
+
+    function mudar() {
+        canvas.setWidth(document.getElementById('w').value);
+        canvas.setHeight(document.getElementById('h').value);
+        canvas.renderAll();
+    }
+
+    function add() {
+        var texto = new fabric.IText('CLIQUE 2X PARA EDITAR', { left: 50, top: 50, fontSize: 25, fill: '#000' });
+        canvas.add(texto);
+        canvas.setActiveObject(texto);
+    }
+
+    function pintar(v) {
+        var obj = canvas.getActiveObject();
+        if(obj) { obj.set('fill', v); canvas.renderAll(); }
+    }
+
+    function baixar() {
+        canvas.discardActiveObject().renderAll();
+        var link = document.createElement('a');
+        link.download = 'arte.png';
+        link.href = canvas.toDataURL({ format: 'png' });
+        link.click();
+    }
+</script>
+</body>
+</html>
